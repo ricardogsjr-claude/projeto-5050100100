@@ -1,0 +1,17 @@
+{
+  "name": "Projeto 50·50·100·100",
+  "short_name": "50·50·100·100",
+  "description": "Treinador adaptativo para barras, paralelas, agachamentos e abdominais.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0a08",
+  "theme_color": "#0b0a08",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

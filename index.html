@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0a08" />
+  <meta name="description" content="Treinador adaptativo para as metas de 50 barras, 50 paralelas, 100 agachamentos e 100 abdominais." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <title>Projeto 50·50·100·100</title>
+  <style>
+    :root{
+      --bg:#0b0a08;--panel:#14120f;--panel2:#1b1813;--line:#342d22;
+      --gold:#d9b66f;--gold2:#f1d89e;--text:#f5f0e6;--muted:#aaa397;
+      --ok:#93c47d;--warn:#e1b866;--danger:#e58a7b;--shadow:0 18px 45px rgba(0,0,0,.28)
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(circle at 10% 0%,#1b1710 0,var(--bg) 32%);color:var(--text);
+      font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.45}
+    button,input,select,textarea{font:inherit}
+    .app{max-width:1180px;margin:auto;padding:22px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:10px 0 24px}
+    .brand h1{margin:0;font-family:Georgia,serif;font-size:clamp(26px,4vw,42px);letter-spacing:-.02em}
+    .brand p{margin:5px 0 0;color:var(--muted)}
+    .badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(217,182,111,.08);
+      color:var(--gold2);padding:7px 11px;border-radius:999px;font-size:13px}
+    .nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+    .nav button,.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer}
+    .nav button.active,.btn.primary{background:linear-gradient(135deg,#c7a45f,#e4c989);color:#18130b;border-color:transparent;font-weight:700}
+    .btn.ghost{background:transparent}.btn.danger{border-color:#75473f;color:#ffc9bf}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+    .card{grid-column:span 12;background:linear-gradient(180deg,rgba(255,255,255,.025),transparent),var(--panel);
+      border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+    .half{grid-column:span 6}.third{grid-column:span 4}.twoThird{grid-column:span 8}
+    h2,h3{margin-top:0}h2{font-family:Georgia,serif;font-size:28px}h3{font-size:17px}
+    .muted{color:var(--muted)}.gold{color:var(--gold2)}.small{font-size:13px}
+    .hero{display:flex;justify-content:space-between;gap:24px;align-items:flex-start}
+    .hero .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .score{min-width:150px;text-align:center;border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--panel2)}
+    .score strong{font-size:36px;display:block;color:var(--gold2)}
+    .targets{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .target{padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel2)}
+    .target .num{font-size:26px;font-weight:800}
+    .bar{height:8px;background:#2b261e;border-radius:99px;overflow:hidden;margin-top:10px}
+    .bar span{display:block;height:100%;background:linear-gradient(90deg,#b68a3d,#f0d697)}
+    table{width:100%;border-collapse:collapse}
+    th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+    th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+    .plan-row{display:grid;grid-template-columns:1.15fr .8fr 1.5fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+    .plan-row:last-child{border-bottom:0}
+    .pill{display:inline-block;padding:4px 8px;border-radius:99px;background:#29231a;color:var(--gold2);font-size:12px}
+    label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+    input,select,textarea{width:100%;background:#0f0e0c;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+    textarea{min-height:90px;resize:vertical}
+    .form-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+    .field{grid-column:span 6}.field.thirdF{grid-column:span 4}.field.full{grid-column:span 12}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+    .notice{border-left:3px solid var(--gold);padding:12px 14px;background:rgba(217,182,111,.08);border-radius:0 12px 12px 0}
+    .notice.danger{border-color:var(--danger);background:rgba(229,138,123,.08)}
+    .hidden{display:none!important}
+    .empty{padding:36px;text-align:center;color:var(--muted)}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.74);display:flex;align-items:center;justify-content:center;padding:18px;z-index:30}
+    .modal-box{width:min(880px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px}
+    .exercise-log{border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;background:var(--panel2)}
+    .exercise-log h3{display:flex;justify-content:space-between;gap:10px}
+    .footer{padding:30px 0;color:var(--muted);font-size:12px}
+    .status-ok{color:var(--ok)}.status-warn{color:var(--warn)}.status-danger{color:var(--danger)}
+    @media(max-width:760px){
+      .app{padding:14px}.half,.third,.twoThird{grid-column:span 12}.targets{grid-template-columns:repeat(2,1fr)}
+      .hero{display:block}.score{margin-top:16px}.plan-row{grid-template-columns:1fr}.field,.field.thirdF{grid-column:span 12}
+      th:nth-child(3),td:nth-child(3){display:none}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><h1>Projeto 50·50·100·100</h1><p>Treino adaptativo, volume inteligente e técnica antes do ego.</p></div>
+    <span class="badge">● dados salvos no aparelho</span>
+  </header>
+
+  <div class="nav">
+    <button data-view="today" class="active">Treino do dia</button>
+    <button data-view="history">Histórico</button>
+    <button data-view="progress">Progresso</button>
+    <button data-view="settings">Configurações</button>
+  </div>
+
+  <main id="view-today"></main>
+  <main id="view-history" class="hidden"></main>
+  <main id="view-progress" class="hidden"></main>
+  <main id="view-settings" class="hidden"></main>
+
+  <div class="footer">
+    Ferramenta de organização de treino, não avaliação médica. Dor aguda, perda de força incomum ou dor persistente exigem interrupção e avaliação profissional.
+  </div>
+</div>
+
+<div id="onboarding" class="modal hidden"></div>
+<div id="logModal" class="modal hidden"></div>
+<input id="importFile" type="file" accept="application/json" class="hidden">
+
+<script>
+const EX = {
+  pull:{name:"Barras",goal:50,unit:"reps"},
+  dip:{name:"Paralelas",goal:50,unit:"reps"},
+  squat:{name:"Agachamentos",goal:100,unit:"reps"},
+  abs:{name:"Abdominais",goal:100,unit:"reps"}
+};
+const SESSION_NAMES={A:"Força relativa",B:"EMOM full body",C:"Série longa + apoio",R:"Recuperação e técnica"};
+const STORAGE="projeto5050100100_v1";
+const todayISO=()=>new Date().toISOString().slice(0,10);
+const plusDays=(iso,n)=>{const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const round=(x)=>Math.round(x);
+const pct=(a,b)=>b?Math.min(100,Math.round(a/b*100)):0;
+const fmtDate=(iso)=>new Date(iso+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"});
+const uid=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
+
+let state = load();
+
+function defaultState(profile){
+  const m=profile.maxes;
+  const phase = determinePhase(m);
+  return {
+    profile,
+    phase,
+    cycleIndex:0,
+    nextPlan:null,
+    history:[],
+    progress:{
+      pull:makeProgress("pull",m.pull),dip:makeProgress("dip",m.dip),
+      squat:makeProgress("squat",m.squat),abs:makeProgress("abs",m.abs)
+    },
+    lastReason:"Plano inicial calculado a partir dos seus máximos atuais."
+  }
+}
+function makeProgress(k,max){
+  const upper=k==="pull"||k==="dip";
+  return {
+    estimatedMax:max,
+    emomReps: upper?Math.max(1,Math.floor(max*.22)):clamp(Math.floor(max*.13),5,15),
+    emomRounds:6,
+    forceReps: upper?clamp(Math.floor(max*.25),1,6):clamp(Math.floor(max*.18),6,12),
+    longTarget: upper?Math.max(1,Math.floor(max*.72)):Math.max(8,Math.floor(max*.70)),
+    qualityWins:{A:0,B:0,C:0}
+  }
+}
+function determinePhase(m){
+  return (m.pull>=20 && m.dip>=25 && m.squat>=60 && m.abs>=60)?"execucao":"preparacao";
+}
+function save(){localStorage.setItem(STORAGE,JSON.stringify(state))}
+function load(){try{return JSON.parse(localStorage.getItem(STORAGE))}catch(e){return null}}
+
+function initialPlan(){
+  const type="A";
+  state.nextPlan=generatePlan(type,todayISO(),"Começo pelo desenvolvimento da reserva de força.");
+  save();
+}
+function generatePlan(type,date,reason,forceRest=false){
+  const p=state.progress, phase=state.phase;
+  if(type==="R") return recoveryPlan(date,reason,forceRest);
+  const plan={id:uid(),date,type,title:SESSION_NAMES[type],phase,reason,items:[],createdAt:new Date().toISOString()};
+  for(const k of Object.keys(EX)){
+    const pr=p[k], upper=k==="pull"||k==="dip";
+    if(type==="A"){
+      const sets=upper?4:3, reps=pr.forceReps;
+      plan.items.push({
+        key:k,mode:upper?"Livre / carga ou assistência mínima":"Resistência controlada",
+        prescription:`${sets} × ${reps}`,
+        plannedTotal:sets*reps,
+        detail: upper
+          ? "RIR 2–3; descanso 2–3 min. Use elástico somente para completar a técnica, não para falhar."
+          : "RIR 2–3; use carga, elástico ou tempo lento. Descanso 90–150 s."
+      });
+    }
+    if(type==="B"){
+      const reps=pr.emomReps, rounds=pr.emomRounds;
+      plan.items.push({
+        key:k,mode:upper?"Livre nas primeiras rodadas; elástico se necessário":"Peso corporal",
+        prescription:`${reps} por rodada × ${rounds} rodadas`,
+        plannedTotal:reps*rounds,
+        detail: upper
+          ? "Comece livre. Troque para o elástico antes da técnica cair. Registre separadamente as repetições assistidas."
+          : "Faça no início do minuto correspondente e descanse no tempo restante."
+      });
+    }
+    if(type==="C"){
+      const top=pr.longTarget;
+      let total;
+      if(phase==="preparacao") total=Math.min(EX[k].goal, upper?Math.max(top+8,Math.round(pr.estimatedMax*2.2)):Math.max(top+20,Math.round(pr.estimatedMax*1.7)));
+      else total=EX[k].goal;
+      const remain=Math.max(0,total-top);
+      const block=upper?Math.max(2,Math.floor(pr.estimatedMax*.35)):Math.max(8,Math.floor(pr.estimatedMax*.25));
+      const blocks=remain?Math.ceil(remain/block):0;
+      plan.items.push({
+        key:k,mode:"Série principal livre + blocos de apoio",
+        prescription:`Série principal ${top}; depois ${blocks?blocks+" blocos para completar "+total: "encerrar"}`,
+        plannedTotal:total,
+        detail:upper
+          ? "Série principal sem elástico, em RIR 2. Complete o restante em blocos menores; elástico permitido apenas no apoio."
+          : "Série principal em RIR 2. Complete o total sem falha técnica."
+      });
+    }
+  }
+  return plan;
+}
+function recoveryPlan(date,reason,forceRest=false){
+  const painFlag=forceRest;
+  return {
+    id:uid(),date,type:"R",title:SESSION_NAMES.R,phase:state.phase,reason,
+    items:Object.keys(EX).map(k=>{
+      const upper=k==="pull"||k==="dip";
+      return {
+        key:k,
+        mode:painFlag?"Sem treino do movimento":"Prática muito leve",
+        prescription:painFlag?"Descanso":"2–3 séries curtas",
+        plannedTotal:painFlag?0:upper?Math.max(4,Math.floor(state.progress[k].estimatedMax*.6)):Math.max(10,Math.floor(state.progress[k].estimatedMax*.4)),
+        detail:painFlag
+          ?"Faça apenas mobilidade confortável. Dor persistente exige avaliação."
+          :upper?"Use elástico e fique com 4–6 repetições em reserva. Nenhuma queimação.":"Movimento leve, amplitude confortável e ritmo controlado."
+      }
+    }),
+    createdAt:new Date().toISOString()
+  };
+}
+
+function render(){
+  if(!state){showOnboarding();return}
+  if(!state.nextPlan) initialPlan();
+  renderToday();renderHistory();renderProgress();renderSettings();
+}
+function showOnboarding(){
+  const el=document.getElementById("onboarding");el.classList.remove("hidden");
+  el.innerHTML=`<div class="modal-box">
+    <h2>Configure seu ponto de partida</h2>
+    <p class="muted">Informe máximos técnicos atuais. Pare quando a próxima repetição provavelmente perderia amplitude ou controle.</p>
+    <form id="onboardForm" class="form-grid">
+      <div class="field"><label>Nome</label><input name="name" value="Ricardo" required></div>
+      <div class="field"><label>Versão do abdominal</label>
+        <select name="absType"><option>Abdominal supra</option><option>Sit-up completo</option><option>Crunch</option><option>Elevação de joelhos</option></select>
+      </div>
+      ${Object.entries(EX).map(([k,e])=>`<div class="field thirdF"><label>Máximo atual — ${e.name}</label><input name="${k}" type="number" min="0" value="${k==="pull"?5:k==="dip"?10:30}" required></div>`).join("")}
+      <div class="field"><label>Elásticos disponíveis</label><input name="bands" value="leve, médio, forte" placeholder="Ex.: leve, médio, forte"></div>
+      <div class="field"><label>Dias preferidos para treinos principais</label><input name="days" value="segunda, quarta e sexta"></div>
+      <div class="field full notice">O sistema alterna treino principal e recuperação. Resultados bons geram progressão; dor, técnica ruim ou falha precoce reduzem a carga do próximo ciclo.</div>
+      <div class="field full"><button class="btn primary" type="submit">Criar meu plano</button></div>
+    </form>
+  </div>`;
+  document.getElementById("onboardForm").onsubmit=e=>{
+    e.preventDefault();const f=new FormData(e.target);
+    const profile={name:f.get("name"),absType:f.get("absType"),bands:f.get("bands"),days:f.get("days"),
+      maxes:{pull:+f.get("pull"),dip:+f.get("dip"),squat:+f.get("squat"),abs:+f.get("abs")},createdAt:new Date().toISOString()};
+    state=defaultState(profile);initialPlan();el.classList.add("hidden");render();
+  }
+}
+
+function renderToday(){
+  const root=document.getElementById("view-today"), plan=state.nextPlan;
+  const readiness=lastReadiness();
+  root.innerHTML=`
+  <div class="grid">
+    <section class="card">
+      <div class="hero">
+        <div>
+          <span class="pill">${state.phase==="preparacao"?"Protocolo 1 · Preparação":"Protocolo 2 · Execução"}</span>
+          <h2 style="margin:10px 0 4px">${plan.title}</h2>
+          <div class="gold">${fmtDate(plan.date)}</div>
+          <p class="muted">${plan.reason}</p>
+          <div class="meta"><span class="badge">Sessão ${plan.type}</span><span class="badge">${plan.items.reduce((a,i)=>a+i.plannedTotal,0)} repetições planejadas</span></div>
+        </div>
+        <div class="score"><span class="muted small">Prontidão</span><strong>${readiness}</strong><span class="${readiness>=75?"status-ok":readiness>=55?"status-warn":"status-danger"}">${readiness>=75?"boa":readiness>=55?"moderada":"baixa"}</span></div>
+      </div>
+    </section>
+
+    <section class="card twoThird">
+      <h3>Planilha do dia</h3>
+      ${plan.items.map(i=>`<div class="plan-row">
+        <div><strong>${EX[i.key].name}</strong><div class="muted small">${i.mode}</div></div>
+        <div><span class="pill">${i.prescription}</span><div class="small muted" style="margin-top:7px">Total: ${i.plannedTotal}</div></div>
+        <div class="muted small">${i.detail}</div>
+      </div>`).join("")}
+      <div class="actions">
+        <button class="btn primary" onclick="openLog()">Registrar resultado</button>
+        <button class="btn ghost" onclick="print()">Imprimir treino</button>
+      </div>
+    </section>
+
+    <aside class="card third">
+      <h3>Regras de hoje</h3>
+      <div class="notice">
+        ${plan.type==="R"?"Recuperação também é treino. Não transforme o dia leve em prova surpresa.":"Pare antes da falha. Técnica limpa, amplitude padronizada e honestidade no RIR."}
+      </div>
+      <p class="small muted">Elástico conta como volume assistido e deve ser registrado separado das repetições livres.</p>
+    </aside>
+
+    <section class="card">
+      <h3>Metas e máximos estimados</h3>
+      <div class="targets">${Object.entries(EX).map(([k,e])=>{
+        const m=state.progress[k].estimatedMax;return `<div class="target"><div class="muted small">${e.name}</div><div class="num">${m}<span class="muted small"> / ${e.goal}</span></div><div class="bar"><span style="width:${pct(m,e.goal)}%"></span></div></div>`
+      }).join("")}</div>
+    </section>
+  </div>`;
+}
+
+function lastReadiness(){
+  if(!state.history.length)return 80;
+  const h=state.history[state.history.length-1];
+  return h.readiness||75;
+}
+function openLog(){
+  const plan=state.nextPlan, modal=document.getElementById("logModal");modal.classList.remove("hidden");
+  modal.innerHTML=`<div class="modal-box">
+    <h2>Registrar ${plan.title}</h2>
+    <p class="muted">${fmtDate(plan.date)} · O próximo dia será calculado após o salvamento.</p>
+    <form id="logForm">
+      <div class="form-grid">
+        <div class="field thirdF"><label>Sono (1–5)</label><input name="sleep" type="number" min="1" max="5" value="4"></div>
+        <div class="field thirdF"><label>Dor muscular geral (0–10)</label><input name="soreness" type="number" min="0" max="10" value="2"></div>
+        <div class="field thirdF"><label>Energia (1–5)</label><input name="energy" type="number" min="1" max="5" value="4"></div>
+      </div>
+      ${plan.items.map(i=>`<div class="exercise-log">
+        <h3><span>${EX[i.key].name}</span><span class="pill">planejado ${i.plannedTotal}</span></h3>
+        <div class="form-grid">
+          <div class="field thirdF"><label>Repetições livres</label><input name="${i.key}_free" type="number" min="0" value="${plan.type==="R"?0:i.plannedTotal}"></div>
+          <div class="field thirdF"><label>Repetições com elástico</label><input name="${i.key}_assist" type="number" min="0" value="0"></div>
+          <div class="field thirdF"><label>Melhor série livre</label><input name="${i.key}_best" type="number" min="0" value="0"></div>
+          <div class="field thirdF"><label>RIR final (0–6)</label><input name="${i.key}_rir" type="number" min="0" max="6" value="${plan.type==="R"?5:2}"></div>
+          <div class="field thirdF"><label>Técnica (1–5)</label><input name="${i.key}_tech" type="number" min="1" max="5" value="4"></div>
+          <div class="field thirdF"><label>Dor articular (0–10)</label><input name="${i.key}_pain" type="number" min="0" max="10" value="0"></div>
+          <div class="field full"><label>Elástico usado / observação</label><input name="${i.key}_band" placeholder="Ex.: médio nas 3 últimas rodadas"></div>
+        </div>
+      </div>`).join("")}
+      <div class="field full"><label>Observações do treino</label><textarea name="notes" placeholder="Técnica, sensação, pausas, desconfortos..."></textarea></div>
+      <div class="actions"><button class="btn primary" type="submit">Salvar e gerar amanhã</button><button class="btn ghost" type="button" onclick="closeLog()">Cancelar</button></div>
+    </form>
+  </div>`;
+  document.getElementById("logForm").onsubmit=submitLog;
+}
+function closeLog(){document.getElementById("logModal").classList.add("hidden")}
+function submitLog(e){
+  e.preventDefault();const f=new FormData(e.target),plan=state.nextPlan;
+  const result={id:uid(),date:plan.date,type:plan.type,title:plan.title,plan,results:{},
+    sleep:+f.get("sleep"),soreness:+f.get("soreness"),energy:+f.get("energy"),notes:f.get("notes"),savedAt:new Date().toISOString()};
+  let maxPain=0, ratios=[],techs=[],rirs=[];
+  for(const i of plan.items){
+    const r={free:+f.get(i.key+"_free"),assist:+f.get(i.key+"_assist"),best:+f.get(i.key+"_best"),
+      rir:+f.get(i.key+"_rir"),tech:+f.get(i.key+"_tech"),pain:+f.get(i.key+"_pain"),band:f.get(i.key+"_band")};
+    r.total=r.free+r.assist;r.ratio=i.plannedTotal?Math.min(1.5,r.total/i.plannedTotal):1;
+    result.results[i.key]=r;maxPain=Math.max(maxPain,r.pain);ratios.push(r.ratio);techs.push(r.tech);rirs.push(r.rir);
+    if(r.best>state.progress[i.key].estimatedMax) state.progress[i.key].estimatedMax=r.best;
+  }
+  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  result.readiness=clamp(Math.round(55 + result.sleep*6 + result.energy*5 - result.soreness*3 - maxPain*6),0,100);
+  result.quality={ratio:avg(ratios),tech:avg(techs),rir:avg(rirs),maxPain};
+  adapt(result);
+  state.history.push(result);
+  state.phase=determinePhase(Object.fromEntries(Object.keys(EX).map(k=>[k,state.progress[k].estimatedMax])));
+  buildNext(result);
+  save();closeLog();render();switchView("today");
+}
+function adapt(log){
+  if(log.type==="R") return;
+  for(const [k,r] of Object.entries(log.results)){
+    const pr=state.progress[k], qGood=r.ratio>=.95 && r.tech>=4 && r.rir>=2 && r.pain<=2;
+    const qBad=r.ratio<.8 || r.tech<=2 || r.pain>=4;
+    if(qGood)pr.qualityWins[log.type]=(pr.qualityWins[log.type]||0)+1;
+    else if(qBad)pr.qualityWins[log.type]=0;
+    if(qBad){
+      if(log.type==="A") pr.forceReps=Math.max(1,pr.forceReps-(k==="pull"||k==="dip"?1:2));
+      if(log.type==="B") pr.emomRounds=Math.max(5,pr.emomRounds-1);
+      if(log.type==="C") pr.longTarget=Math.max(1,pr.longTarget-(k==="pull"||k==="dip"?1:3));
+      continue;
+    }
+    if(pr.qualityWins[log.type]>=2){
+      if(log.type==="A") pr.forceReps+= (k==="pull"||k==="dip")?1:2;
+      if(log.type==="C") pr.longTarget+= (k==="pull"||k==="dip")?1:3;
+      pr.qualityWins[log.type]=0;
+    }
+  }
+  if(log.type==="B"){
+    const allGood=Object.values(log.results).every(r=>r.ratio>=.95&&r.tech>=4&&r.rir>=2&&r.pain<=2);
+    if(allGood){
+      const minRounds=Math.min(...Object.values(state.progress).map(p=>p.emomRounds));
+      if(minRounds<10) Object.values(state.progress).forEach(p=>p.emomRounds++);
+      else{
+        for(const [k,p] of Object.entries(state.progress)){
+          p.emomRounds=7;p.emomReps+=(k==="pull"||k==="dip")?1:2;
+        }
+      }
+    }
+  }
+}
+function buildNext(log){
+  const nextDate=plusDays(log.date,1);
+  const severe=log.quality.maxPain>=5 || log.soreness>=8 || log.readiness<45;
+  if(log.type!=="R"){
+    state.nextPlan=generatePlan("R",nextDate,severe
+      ?"A resposta do treino indicou necessidade de descanso e proteção articular."
+      :"Dia leve para absorver o estímulo e preparar o próximo treino principal.",severe);
+    state.lastReason=state.nextPlan.reason;return;
+  }
+  const painStill=log.quality.maxPain>=4 || log.soreness>=7 || log.readiness<50;
+  if(painStill){
+    state.nextPlan=generatePlan("R",nextDate,"A recuperação ainda não está adequada; o sistema manteve mais um dia leve.",true);
+    return;
+  }
+  const types=["A","B","C"];state.cycleIndex=(state.cycleIndex+1)%3;
+  const t=types[state.cycleIndex];
+  const reasons={
+    A:"Reserva de força para tornar cada repetição livre relativamente mais leve.",
+    B:"Acúmulo de volume submáximo com elástico apenas quando necessário.",
+    C:"Transferência do volume para séries contínuas progressivamente maiores."
+  };
+  state.nextPlan=generatePlan(t,nextDate,reasons[t]);
+}
+function renderHistory(){
+  const root=document.getElementById("view-history");
+  if(!state.history.length){root.innerHTML=`<div class="card empty">Nenhum treino registrado ainda.</div>`;return}
+  root.innerHTML=`<div class="card"><h2>Histórico</h2><table><thead><tr><th>Data</th><th>Sessão</th><th>Prontidão</th><th>Resultado</th></tr></thead><tbody>
+    ${[...state.history].reverse().map(h=>`<tr><td>${new Date(h.date+"T12:00:00").toLocaleDateString("pt-BR")}</td><td>${h.title}</td><td>${h.readiness}</td>
+    <td>${Object.entries(h.results).map(([k,r])=>`${EX[k].name}: ${r.free} livres + ${r.assist} assist.`).join("<br>")}</td></tr>`).join("")}
+  </tbody></table></div>`;
+}
+function renderProgress(){
+  const root=document.getElementById("view-progress");
+  root.innerHTML=`<div class="grid">
+    <section class="card"><h2>Progresso atual</h2><div class="targets">${Object.entries(EX).map(([k,e])=>{
+      const p=state.progress[k];return `<div class="target"><div class="muted small">${e.name}</div><div class="num">${p.estimatedMax}<span class="muted small"> / ${e.goal}</span></div>
+      <div class="bar"><span style="width:${pct(p.estimatedMax,e.goal)}%"></span></div><div class="small muted" style="margin-top:10px">EMOM: ${p.emomReps} × ${p.emomRounds}<br>Série longa: ${p.longTarget}</div></div>`
+    }).join("")}</div></section>
+    <section class="card"><h3>Leitura automática</h3><p>${state.phase==="preparacao"
+      ?"Você está no protocolo de preparação. O foco continua sendo força relativa, volume limpo e construção gradual das séries longas."
+      :"Você alcançou os critérios de entrada no protocolo de execução. O sistema agora mantém força e aproxima as séries principais das metas finais."}</p>
+      <div class="notice">Os máximos estimados são atualizados quando você registra uma melhor série livre superior ao valor anterior.</div>
+    </section>
+  </div>`;
+}
+function renderSettings(){
+  const p=state.profile,root=document.getElementById("view-settings");
+  root.innerHTML=`<div class="grid">
+    <section class="card half"><h2>Perfil</h2>
+      <div class="form-grid">
+        <div class="field"><label>Nome</label><input id="setName" value="${esc(p.name)}"></div>
+        <div class="field"><label>Abdominal padrão</label><input id="setAbs" value="${esc(p.absType)}"></div>
+        <div class="field"><label>Elásticos</label><input id="setBands" value="${esc(p.bands)}"></div>
+        <div class="field"><label>Dias preferidos</label><input id="setDays" value="${esc(p.days)}"></div>
+      </div><div class="actions"><button class="btn primary" onclick="saveSettings()">Salvar</button></div>
+    </section>
+    <section class="card half"><h2>Dados e backup</h2><p class="muted">Os dados ficam no navegador deste aparelho. Faça backup regularmente para não depender de um único dispositivo.</p>
+      <div class="actions"><button class="btn" onclick="exportData()">Exportar backup</button><button class="btn" onclick="document.getElementById('importFile').click()">Importar backup</button><button class="btn danger" onclick="resetApp()">Apagar tudo</button></div>
+    </section>
+    <section class="card"><h3>Instalação</h3><p class="muted">Quando publicado em HTTPS, use “Adicionar à Tela de Início” no Safari ou “Instalar app” no Chrome. O aplicativo funciona offline após a primeira abertura.</p></section>
+  </div>`;
+}
+function saveSettings(){
+  state.profile.name=document.getElementById("setName").value;
+  state.profile.absType=document.getElementById("setAbs").value;
+  state.profile.bands=document.getElementById("setBands").value;
+  state.profile.days=document.getElementById("setDays").value;save();render();
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`backup-treino-${todayISO()}.json`;a.click();URL.revokeObjectURL(a.href);
+}
+document.getElementById("importFile").onchange=e=>{
+  const file=e.target.files[0];if(!file)return;const r=new FileReader();
+  r.onload=()=>{try{state=JSON.parse(r.result);save();render();alert("Backup importado.")}catch(err){alert("Arquivo inválido.")}};r.readAsText(file);
+}
+function resetApp(){if(confirm("Apagar todo o histórico e recomeçar?")){localStorage.removeItem(STORAGE);location.reload()}}
+function esc(s){return String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]))}
+function switchView(v){
+  document.querySelectorAll("main").forEach(x=>x.classList.add("hidden"));
+  document.getElementById("view-"+v).classList.remove("hidden");
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
+}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
+render();
+</script>
+</body>
+</html>
